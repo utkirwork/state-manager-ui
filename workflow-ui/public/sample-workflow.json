@@ -1,0 +1,71 @@
+{
+  "workflow": {
+    "name": "Task Management Workflow",
+    "prefix": "task_",
+    "description": "Bug tracking va task management uchun workflow"
+  },
+  "states": [
+    {
+      "id": "init",
+      "label": "INIT",
+      "name": "init",
+      "style": "#6ede87"
+    },
+    {
+      "id": "in_progress", 
+      "label": "Taskni bajarish",
+      "name": "in_progress",
+      "style": "#ffeb3b"
+    },
+    {
+      "id": "in_review",
+      "label": "Task Owner tekshirib Stage Ownerga yuborish",
+      "name": "in_review", 
+      "style": "#ff9800"
+    },
+    {
+      "id": "done",
+      "label": "Bajarildi",
+      "name": "done",
+      "style": "#4caf50"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "start_task",
+      "label": "Taskni Boshlarish",
+      "name": "start_task",
+      "from": "init",
+      "to": "in_progress", 
+      "roles": ["ROLE_DEVELOPER"],
+      "style": "#2196f3"
+    },
+    {
+      "id": "send_to_review",
+      "label": "Task Ownerga yuborish",
+      "name": "send_to_review",
+      "from": "in_progress",
+      "to": "in_review",
+      "roles": ["ROLE_DEVELOPER"],
+      "style": "#ff9800"
+    },
+    {
+      "id": "back_to_progress",
+      "label": "Taskni Qaytarish",
+      "name": "back_to_progress",
+      "from": "in_review", 
+      "to": "in_progress",
+      "roles": ["ROLE_OWNER"],
+      "style": "#f44336"
+    },
+    {
+      "id": "finish_task",
+      "label": "Taskni Yakunlash",
+      "name": "finish_task",
+      "from": "in_review",
+      "to": "done",
+      "roles": ["ROLE_OWNER"],
+      "style": "#4caf50"
+    }
+  ]
+} 
