@@ -39,15 +39,69 @@ body {
   stroke-width: 3;
 }
 
-.react-flow__edge-label {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 12px;
-  font-weight: bold;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  color: #333;
+/* Edge interaction improvements */
+.react-flow__edge {
+  pointer-events: all;
+}
+
+.react-flow__edge path {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* Custom edge control points */
+.react-flow__edge circle {
+  cursor: grab;
+  user-select: none;
+}
+
+.react-flow__edge circle:active {
+  cursor: grabbing;
+}
+
+.react-flow__edge circle:hover {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}
+
+/* ReactFlow edge update functionality */
+.react-flow__edge-updating {
+  stroke: #ff9800 !important;
+  stroke-width: 4px !important;
+  stroke-dasharray: 5,5 !important;
+}
+
+/* Edge updater circle - yanada ko'rinadigan */
+.react-flow__edge-updater {
+  stroke: #2196f3;
+  fill: #fff;
+  stroke-width: 3;
+  cursor: grab;
+  r: 8;
+}
+
+.react-flow__edge-updater:hover {
+  stroke: #1976d2;
+  fill: #e3f2fd;
+  stroke-width: 4;
+  r: 10;
+}
+
+.react-flow__edge-updater:active {
+  cursor: grabbing;
+  fill: #bbdefb;
+  stroke: #0d47a1;
+}
+
+/* Edge ni belidan tutib tortish imkoniyati */
+.react-flow__edge-path {
+  cursor: pointer;
+  stroke-width: inherit;
+  transition: stroke-width 0.2s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke-width: 4px;
 }
 
 /* Spinning animation */
@@ -58,6 +112,13 @@ body {
 
 .spinning {
   animation: spin 1s linear infinite;
+}
+
+/* Pulse animation for transition creation button */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
 }
 
 /* Button hover effects */

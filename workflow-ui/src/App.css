@@ -1,1 +1,23 @@
-/* Bu fayl hozircha bo'sh */
+/* App.css */
+
+.react-flow__node.selected .react-flow__handle {
+  border-color: #eab308;
+}
+
+@keyframes pulse-border {
+  0% {
+    box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(96, 165, 250, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+  }
+}
+
+.react-flow__node.connecting-target {
+  border: 2px solid #60a5fa;
+  box-shadow: 0 0 8px #60a5fa;
+  animation: pulse-border 2s infinite;
+}

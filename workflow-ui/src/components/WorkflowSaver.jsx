@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import { FaSave, FaDownload, FaUpload, FaCheck, FaSpinner } from 'react-icons/fa';
-import axios from 'axios';
 
 const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowData, onUpdateWorkflow }) => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-
-  // Symfony backend URL - bu yerda o'zgartirishingiz mumkin
-  const BACKEND_URL = 'http://localhost:8000/api';
 
   const handleSave = async () => {
     try {
@@ -16,24 +12,20 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
       setError('');
       setSaved(false);
 
-      const workflowData = exportWorkflow();
+      const workflowDataToSave = exportWorkflow();
       
       // Validatsiya
-      if (workflowData.states.length < 2) {
+      if (workflowDataToSave.states.length < 2) {
         throw new Error('Kamida 2 ta state bo\'lishi kerak');
       }
-      if (workflowData.transitions.length < 1) {
+      if (workflowDataToSave.transitions.length < 1) {
         throw new Error('Kamida 1 ta transition bo\'lishi kerak');
       }
 
-      // Symfony ga POST so'rov yuborish
-      const response = await axios.post(`${BACKEND_URL}/workflow`, workflowData, {
-        headers: {
-          'Content-Type': 'application/json',
-        }
-      });
-
-      console.log('Workflow saqlandi:', response.data);
+      // Hozircha local storage ga saqlash
+      localStorage.setItem('workflow_' + workflowName, JSON.stringify(workflowDataToSave));
+      
+      console.log('Workflow saqlandi:', workflowDataToSave);
       setSaved(true);
       
       // 3 soniyadan keyin success holatini tozalash
@@ -41,21 +33,15 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
 
     } catch (err) {
       console.error('Xatolik:', err);
-      if (err.response && err.response.data && err.response.data.message) {
-        setError(err.response.data.message);
-      } else if (err.message) {
-        setError(err.message);
-      } else {
-        setError('Serverga ulanishda xatolik yuz berdi');
-      }
+      setError(err.message || 'Saqlashda xatolik yuz berdi');
     } finally {
       setSaving(false);
     }
   };
 
   const handleDownloadJSON = () => {
-    const workflowData = exportWorkflow();
-    const dataStr = JSON.stringify(workflowData, null, 2);
+    const workflowDataToDownload = exportWorkflow();
+    const dataStr = JSON.stringify(workflowDataToDownload, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     
     const url = URL.createObjectURL(dataBlob);
@@ -78,9 +64,6 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
           if (loadWorkflow) {
             loadWorkflow(data);
             alert('JSON muvaffaqiyatli yuklandi!');
-          } else {
-            console.log('Yuklangan workflow:', data);
-            alert('JSON yuklandi! (Bu funksiya keyinroq implementatsiya qilinadi)');
           }
         } catch (err) {
           alert('JSON faylini o\'qishda xatolik: ' + err.message);
@@ -90,7 +73,7 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
     } else {
       alert('Iltimos, JSON fayl tanlang');
     }
-    // Input ni tozalash (bir xil faylni qayta yuklash uchun)
+    // Input ni tozalash
     event.target.value = '';
   };
 
@@ -158,7 +141,7 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
           fontSize: '14px'
         }}
       >
-        {saving ? <FaSpinner className="spinning" /> : (saved ? <FaCheck /> : <FaSave />)}
+        {saving ? <FaSpinner style={{animation: 'spin 1s linear infinite'}} /> : (saved ? <FaCheck /> : <FaSave />)}
         {saving ? 'Saqlanmoqda...' : (saved ? 'Saqlandi!' : 'Bazaga Saqlash')}
       </button>
 
@@ -179,7 +162,7 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
             flex: 1
           }}
         >
-          <FaDownload /> JSON Yuklash
+          <FaDownload /> JSON
         </button>
 
         <label style={{
@@ -194,7 +177,7 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
           fontSize: '12px',
           flex: 1
         }}>
-          <FaUpload /> JSON Ochish
+          <FaUpload /> Yuklash
           <input
             type="file"
             accept=".json"
@@ -203,26 +186,6 @@ const WorkflowSaver = ({ exportWorkflow, loadWorkflow, workflowName, workflowDat
           />
         </label>
       </div>
-
-      <div style={{
-        padding: '8px',
-        backgroundColor: '#f0f0f0',
-        borderRadius: '4px',
-        fontSize: '10px',
-        color: '#666'
-      }}>
-        <strong>Endpoint:</strong> {BACKEND_URL}/workflow
-      </div>
-
-      <style jsx>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        .spinning {
-          animation: spin 1s linear infinite;
-        }
-      `}</style>
     </div>
   );
 };

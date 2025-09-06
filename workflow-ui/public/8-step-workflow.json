@@ -1,0 +1,151 @@
+{
+  "workflow": {
+    "name": "8 Etapli Zamonaviy Workflow",
+    "prefix": "modern_",
+    "description": "8 ta zamonaviy va tushunarli bosqichli workflow - mahsulot ishlab chiqish jarayoni"
+  },
+  "states": [
+    {
+      "id": "init",
+      "label": "🚀 Boshlanish",
+      "name": "init",
+      "style": "#00e676"
+    },
+    {
+      "id": "planning",
+      "label": "📋 Rejalashtirish",
+      "name": "planning",
+      "style": "#2196f3"
+    },
+    {
+      "id": "design",
+      "label": "🎨 Dizayn",
+      "name": "design",
+      "style": "#ff9800"
+    },
+    {
+      "id": "development",
+      "label": "💻 Ishlab Chiqish",
+      "name": "development",
+      "style": "#9c27b0"
+    },
+    {
+      "id": "testing",
+      "label": "🧪 Testlash",
+      "name": "testing",
+      "style": "#f44336"
+    },
+    {
+      "id": "review",
+      "label": "👀 Ko'rib Chiqish",
+      "name": "review",
+      "style": "#795548"
+    },
+    {
+      "id": "deployment",
+      "label": "🚀 Joylashtirish",
+      "name": "deployment",
+      "style": "#607d8b"
+    },
+    {
+      "id": "completed",
+      "label": "✅ Yakunlangan",
+      "name": "completed",
+      "style": "#4caf50"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "start_planning",
+      "label": "📋 Rejalashtirishni Boshlash",
+      "name": "start_planning",
+      "from": "init",
+      "to": "planning",
+      "roles": ["manager", "project_manager"],
+      "style": "#2196f3",
+      "type": "forward"
+    },
+    {
+      "id": "plan_to_design",
+      "label": "🎨 Dizayn Bosqichiga O'tish",
+      "name": "plan_to_design",
+      "from": "planning",
+      "to": "design",
+      "roles": ["designer", "architect"],
+      "style": "#ff9800",
+      "type": "forward"
+    },
+    {
+      "id": "design_to_dev",
+      "label": "💻 Ishlab Chiqishga O'tish",
+      "name": "design_to_dev",
+      "from": "design",
+      "to": "development",
+      "roles": ["developer", "team_lead"],
+      "style": "#9c27b0",
+      "type": "forward"
+    },
+    {
+      "id": "dev_to_test",
+      "label": "🧪 Testlashga O'tish",
+      "name": "dev_to_test",
+      "from": "development",
+      "to": "testing",
+      "roles": ["developer", "tester"],
+      "style": "#f44336",
+      "type": "forward"
+    },
+    {
+      "id": "test_to_review",
+      "label": "👀 Ko'rib Chiqishga O'tish",
+      "name": "test_to_review",
+      "from": "testing",
+      "to": "review",
+      "roles": ["tester", "qa_lead"],
+      "style": "#795548",
+      "type": "forward"
+    },
+    {
+      "id": "review_to_deploy",
+      "label": "🚀 Joylashtirishga O'tish",
+      "name": "review_to_deploy",
+      "from": "review",
+      "to": "deployment",
+      "roles": ["devops", "manager"],
+      "style": "#607d8b",
+      "type": "forward"
+    },
+    {
+      "id": "deploy_to_complete",
+      "label": "✅ Yakunlash",
+      "name": "deploy_to_complete",
+      "from": "deployment",
+      "to": "completed",
+      "roles": ["manager", "admin"],
+      "style": "#4caf50",
+      "type": "forward"
+    },
+    {
+      "id": "review_back_to_design",
+      "label": "🔄 Dizaynga Qaytarish",
+      "name": "review_back_to_design",
+      "from": "review",
+      "to": "design",
+      "roles": ["designer", "manager"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "test_back_to_dev",
+      "label": "🔄 Ishlab Chiqishga Qaytarish",
+      "name": "test_back_to_dev",
+      "from": "testing",
+      "to": "development",
+      "roles": ["developer", "tester"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    }
+  ]
+}

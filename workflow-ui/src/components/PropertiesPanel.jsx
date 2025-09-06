@@ -1,26 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { FaCog, FaTag, FaUsers } from 'react-icons/fa';
-import TransitionModal from './TransitionModal';
 
-const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
+const PropertiesPanel = ({ element, onClose, onUpdate }) => {
   const [label, setLabel] = useState('');
   const [name, setName] = useState('');
   const [style, setStyle] = useState('');
   const [roles, setRoles] = useState('');
-  const [showTransitionModal, setShowTransitionModal] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+
+  // Predefined colors for quick selection
+  const predefinedColors = [
+    '#ff5722', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3',
+    '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39',
+    '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548', '#9e9e9e',
+    '#607d8b', '#000000', '#ffffff', '#f44336'
+  ];
 
   useEffect(() => {
-    if (selectedElement) {
-      if (selectedElement.type === 'node') {
-        setLabel(selectedElement.data?.label || '');
-        setName(selectedElement.data?.name || '');
-        setStyle(selectedElement.data?.style || '');
+    if (element) {
+      if (element.type === 'node') {
+        setLabel(element.data?.label || '');
+        setName(element.data?.name || '');
+        setStyle(element.data?.style || element.data?.backgroundColor || '');
         setRoles('');
-      } else if (selectedElement.type === 'edge') {
-        setLabel(selectedElement.data?.label || selectedElement.label || '');
-        setName(selectedElement.data?.name || '');
-        setStyle(selectedElement.data?.style || '');
-        setRoles((selectedElement.data?.roles || []).join(', '));
+      } else if (element.type === 'edge') {
+        setLabel(element.data?.label || element.label || '');
+        setName(element.data?.name || '');
+        setStyle(element.data?.style || '');
+        setRoles((element.data?.roles || []).join(', '));
       }
     } else {
       setLabel('');
@@ -28,12 +34,12 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
       setStyle('');
       setRoles('');
     }
-  }, [selectedElement]);
+  }, [element]);
 
   const handleLabelChange = (e) => {
     const newLabel = e.target.value;
     setLabel(newLabel);
-    if (onUpdate && selectedElement) {
+    if (onUpdate && element) {
       onUpdate({ label: newLabel });
     }
   };
@@ -41,39 +47,33 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
   const handleNameChange = (e) => {
     const newName = e.target.value;
     setName(newName);
-    if (onUpdate && selectedElement) {
-      const fullName = workflowPrefix ? `${workflowPrefix}${newName}` : newName;
-      onUpdate({ name: newName, fullName: fullName });
+    if (onUpdate && element) {
+      onUpdate({ name: newName });
     }
   };
 
-  const handleStyleChange = (e) => {
-    const newStyle = e.target.value;
-    setStyle(newStyle);
-    if (onUpdate && selectedElement) {
-      onUpdate({ style: newStyle });
+  const handleStyleChange = (newColor) => {
+    setStyle(newColor);
+    if (onUpdate && element) {
+      if (element.type === 'node') {
+        onUpdate({ style: newColor, backgroundColor: newColor });
+      } else {
+        onUpdate({ style: newColor });
+      }
     }
+  };
+
+  const handleColorInputChange = (e) => {
+    const newColor = e.target.value;
+    handleStyleChange(newColor);
   };
 
   const handleRolesChange = (e) => {
     const newRoles = e.target.value;
     setRoles(newRoles);
-    if (onUpdate && selectedElement && selectedElement.type === 'edge') {
+    if (onUpdate && element && element.type === 'edge') {
       const rolesArray = newRoles.split(',').map(role => role.trim()).filter(role => role);
       onUpdate({ roles: rolesArray });
-    }
-  };
-
-  const handleTransitionSettingsSave = (settings) => {
-    if (onUpdate && selectedElement && selectedElement.type === 'edge') {
-      onUpdate({ 
-        transitionSettings: settings,
-        animation: settings.animation,
-        duration: settings.duration,
-        sound: settings.sound,
-        confirmation: settings.confirmation,
-        description: settings.description
-      });
     }
   };
 
@@ -91,7 +91,7 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
     if (!currentRoles.includes(role)) {
       const newRoles = [...currentRoles, role].join(', ');
       setRoles(newRoles);
-      if (onUpdate && selectedElement && selectedElement.type === 'edge') {
+      if (onUpdate && element && element.type === 'edge') {
         const rolesArray = newRoles.split(',').map(r => r.trim()).filter(r => r);
         onUpdate({ roles: rolesArray });
       }
@@ -100,19 +100,39 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
 
   return (
     <div style={{
-      width: '300px',
+      position: 'fixed',
+      top: '0',
+      right: '0',
+      width: '320px',
+      height: '100vh',
       backgroundColor: '#f9f9f9',
       padding: '20px',
       borderLeft: '1px solid #ddd',
       display: 'flex',
       flexDirection: 'column',
-      gap: '15px'
+      gap: '15px',
+      overflowY: 'auto',
+      zIndex: 1000
     }}>
-      <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#333' }}>
-        <FaCog /> Xossalar
-      </h3>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ margin: 0, color: '#333' }}>
+          ⚙️ Xossalar
+        </h3>
+        <button
+          onClick={onClose}
+          style={{
+            background: 'none',
+            border: 'none',
+            fontSize: '18px',
+            cursor: 'pointer',
+            color: '#666'
+          }}
+        >
+          ✕
+        </button>
+      </div>
 
-      {!selectedElement && (
+      {!element && (
         <div style={{ 
           padding: '20px', 
           textAlign: 'center', 
@@ -124,65 +144,96 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
         </div>
       )}
 
-      {selectedElement && (
+      {element && (
         <>
           <div style={{ 
             padding: '10px', 
-            backgroundColor: selectedElement.type === 'node' ? '#e8f5e8' : '#e3f2fd',
+            backgroundColor: element.type === 'node' ? '#e8f5e8' : '#e3f2fd',
             borderRadius: '6px' 
           }}>
             <strong>
-              {selectedElement.type === 'node' ? '🔵 State' : '➡️ Transition'}
+              {element.type === 'node' ? '🔵 State' : '➡️ Transition'}
             </strong>
             <p style={{ margin: '5px 0 0 0', fontSize: '12px', color: '#666' }}>
-              ID: {selectedElement.id}
+              ID: {element.id}
             </p>
           </div>
 
           <div>
             <label style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
+              display: 'block',
               marginBottom: '8px',
               fontWeight: 'bold'
             }}>
-              <FaTag /> Label (Ko'rinadigan nom):
+              🏷️ Label (Ko'rinadigan nom):
             </label>
             <input
               type="text"
               value={label}
               onChange={handleLabelChange}
-              placeholder={selectedElement.type === 'node' ? 'State label' : 'Transition label'}
+              placeholder={element.type === 'node' ? 'State label' : 'Transition label'}
               style={{
                 width: '100%',
                 padding: '10px',
                 border: '1px solid #ddd',
                 borderRadius: '4px',
-                fontSize: '14px'
+                fontSize: '14px',
+                boxSizing: 'border-box'
               }}
             />
           </div>
 
           <div>
             <label style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
+              display: 'block',
               marginBottom: '8px',
               fontWeight: 'bold'
             }}>
-              🏷️ Name (Kod nomi):
+              📝 Name (Kod nomi):
             </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <span style={{ color: '#666', fontSize: '12px' }}>
-                {workflowPrefix || 'prefix_'}
-              </span>
+            <input
+              type="text"
+              value={name}
+              onChange={handleNameChange}
+              placeholder={element.type === 'node' ? 'state_name' : 'transition_name'}
+              style={{
+                width: '100%',
+                padding: '10px',
+                border: '1px solid #ddd',
+                borderRadius: '4px',
+                fontSize: '14px',
+                boxSizing: 'border-box'
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ 
+              display: 'block',
+              marginBottom: '8px',
+              fontWeight: 'bold'
+            }}>
+              🎨 Rang (Color):
+            </label>
+            
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+              <input
+                type="color"
+                value={style || '#2196f3'}
+                onChange={handleColorInputChange}
+                style={{
+                  width: '50px',
+                  height: '40px',
+                  border: '1px solid #ddd',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+              />
               <input
                 type="text"
-                value={name}
-                onChange={handleNameChange}
-                placeholder={selectedElement.type === 'node' ? 'state_name' : 'transition_name'}
+                value={style}
+                onChange={handleColorInputChange}
+                placeholder={element.type === 'node' ? '#ffeb3b' : '#2196f3'}
                 style={{
                   flex: 1,
                   padding: '10px',
@@ -191,51 +242,67 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
                   fontSize: '14px'
                 }}
               />
+              <button
+                onClick={() => setShowColorPicker(!showColorPicker)}
+                style={{
+                  padding: '10px',
+                  backgroundColor: '#2196f3',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                🎨
+              </button>
             </div>
-            <small style={{ color: '#666', fontSize: '11px' }}>
-              To'liq nom: {workflowPrefix || 'prefix_'}{name || 'name'}
-            </small>
-          </div>
 
-          <div>
-            <label style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              marginBottom: '8px',
-              fontWeight: 'bold'
-            }}>
-              🎨 Style (CSS rang):
-            </label>
-            <input
-              type="text"
-              value={style}
-              onChange={handleStyleChange}
-              placeholder={selectedElement.type === 'node' ? '#ffeb3b' : '#666'}
-              style={{
-                width: '100%',
+            {showColorPicker && (
+              <div style={{
                 padding: '10px',
+                backgroundColor: '#fff',
                 border: '1px solid #ddd',
-                borderRadius: '4px',
-                fontSize: '14px'
-              }}
-            />
-            <small style={{ color: '#666', fontSize: '11px' }}>
-              Loyihalarda qo'llanilganda ishlatiladi (masalan: #ff0000, blue)
-            </small>
+                borderRadius: '6px',
+                marginBottom: '8px'
+              }}>
+                <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 'bold' }}>
+                  Tayyor ranglar:
+                </p>
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(6, 1fr)',
+                  gap: '4px'
+                }}>
+                  {predefinedColors.map((color, index) => (
+                    <div
+                      key={index}
+                      onClick={() => handleStyleChange(color)}
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        backgroundColor: color,
+                        border: style === color ? '3px solid #333' : '1px solid #ddd',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                      title={color}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {selectedElement.type === 'edge' && (
+          {element.type === 'edge' && (
             <>
               <div>
                 <label style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '8px', 
+                  display: 'block',
                   marginBottom: '8px',
                   fontWeight: 'bold'
                 }}>
-                  <FaUsers /> Rollar (vergul bilan ajrating):
+                  👥 Rollar (vergul bilan ajrating):
                 </label>
                 <textarea
                   value={roles}
@@ -248,7 +315,8 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
                     borderRadius: '4px',
                     fontSize: '14px',
                     minHeight: '60px',
-                    resize: 'vertical'
+                    resize: 'vertical',
+                    boxSizing: 'border-box'
                   }}
                 />
               </div>
@@ -284,36 +352,13 @@ const PropertiesPanel = ({ selectedElement, onUpdate, workflowPrefix }) => {
                 borderRadius: '6px',
                 fontSize: '12px'
               }}>
-                <strong>From:</strong> {selectedElement.source}<br/>
-                <strong>To:</strong> {selectedElement.target}
+                <strong>From:</strong> {element.source}<br/>
+                <strong>To:</strong> {element.target}
               </div>
-
-              <button
-                onClick={() => setShowTransitionModal(true)}
-                style={{
-                  padding: '8px 12px',
-                  backgroundColor: '#2196f3',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: '12px',
-                  fontWeight: 'bold'
-                }}
-              >
-                ⚙️ Transition Sozlamalari
-              </button>
             </>
           )}
         </>
       )}
-
-      <TransitionModal
-        isOpen={showTransitionModal}
-        onClose={() => setShowTransitionModal(false)}
-        transition={selectedElement}
-        onSave={handleTransitionSettingsSave}
-      />
     </div>
   );
 };

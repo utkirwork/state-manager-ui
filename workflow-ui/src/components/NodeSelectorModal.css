@@ -1,0 +1,75 @@
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    backdrop-filter: blur(1px);
+}
+
+.node-selector-modal {
+    background: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    width: 250px;
+    border: 1px solid #e2e8f0;
+}
+
+.node-selector-modal h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 16px;
+    color: #334155;
+}
+
+.node-selector-modal select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.node-selector-modal .modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.node-selector-modal button {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.node-selector-modal button[type="button"] {
+    background-color: #f1f5f9;
+    color: #475569;
+    border-color: #e2e8f0;
+}
+
+.node-selector-modal button[type="button"]:hover {
+    background-color: #e2e8f0;
+}
+
+.node-selector-modal button[type="submit"] {
+    background-color: #6366f1;
+    color: white;
+}
+
+.node-selector-modal button[type="submit"]:hover {
+    background-color: #4f46e5;
+}
+
+.node-selector-modal button[type="submit"]:disabled {
+    background-color: #a5b4fc;
+    cursor: not-allowed;
+}

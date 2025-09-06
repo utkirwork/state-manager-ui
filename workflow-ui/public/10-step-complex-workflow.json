@@ -1,0 +1,227 @@
+{
+  "workflow": {
+    "name": "10 Etapli Zamonaviy Murakkab Workflow",
+    "prefix": "advanced_",
+    "description": "10 ta zamonaviy va tushunarli murakkab bosqichli workflow - qaytariluvchi bosqichlar bilan"
+  },
+  "states": [
+    {
+      "id": "start",
+      "label": "🚀 Boshlanish",
+      "name": "start",
+      "style": "#00e676"
+    },
+    {
+      "id": "analysis",
+      "label": "🔍 Tahlil",
+      "name": "analysis",
+      "style": "#2196f3"
+    },
+    {
+      "id": "requirements",
+      "label": "📝 Talablar",
+      "name": "requirements",
+      "style": "#ff9800"
+    },
+    {
+      "id": "architecture",
+      "label": "🏗️ Arxitektura",
+      "name": "architecture",
+      "style": "#9c27b0"
+    },
+    {
+      "id": "prototype",
+      "label": "🧪 Prototip",
+      "name": "prototype",
+      "style": "#e91e63"
+    },
+    {
+      "id": "implementation",
+      "label": "💻 Amalga Oshirish",
+      "name": "implementation",
+      "style": "#795548"
+    },
+    {
+      "id": "unit_testing",
+      "label": "🔬 Unit Test",
+      "name": "unit_testing",
+      "style": "#f44336"
+    },
+    {
+      "id": "integration_testing",
+      "label": "🔗 Integratsiya Test",
+      "name": "integration_testing",
+      "style": "#ff5722"
+    },
+    {
+      "id": "user_acceptance",
+      "label": "👥 Foydalanuvchi Qabuli",
+      "name": "user_acceptance",
+      "style": "#607d8b"
+    },
+    {
+      "id": "production",
+      "label": "✅ Ishlatish",
+      "name": "production",
+      "style": "#4caf50"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "start_analysis",
+      "label": "🔍 Tahlilni Boshlash",
+      "name": "start_analysis",
+      "from": "start",
+      "to": "analysis",
+      "roles": ["analyst", "business_analyst"],
+      "style": "#2196f3",
+      "type": "forward"
+    },
+    {
+      "id": "analysis_to_requirements",
+      "label": "📝 Talablarga O'tish",
+      "name": "analysis_to_requirements",
+      "from": "analysis",
+      "to": "requirements",
+      "roles": ["analyst", "product_manager"],
+      "style": "#ff9800",
+      "type": "forward"
+    },
+    {
+      "id": "requirements_to_architecture",
+      "label": "🏗️ Arxitekturaga O'tish",
+      "name": "requirements_to_architecture",
+      "from": "requirements",
+      "to": "architecture",
+      "roles": ["architect", "senior_developer"],
+      "style": "#9c27b0",
+      "type": "forward"
+    },
+    {
+      "id": "architecture_to_prototype",
+      "label": "🧪 Prototipga O'tish",
+      "name": "architecture_to_prototype",
+      "from": "architecture",
+      "to": "prototype",
+      "roles": ["developer", "designer"],
+      "style": "#e91e63",
+      "type": "forward"
+    },
+    {
+      "id": "prototype_to_implementation",
+      "label": "💻 Amalga Oshirishga O'tish",
+      "name": "prototype_to_implementation",
+      "from": "prototype",
+      "to": "implementation",
+      "roles": ["developer", "team_lead"],
+      "style": "#795548",
+      "type": "forward"
+    },
+    {
+      "id": "implementation_to_unit_test",
+      "label": "🔬 Unit Testga O'tish",
+      "name": "implementation_to_unit_test",
+      "from": "implementation",
+      "to": "unit_testing",
+      "roles": ["developer", "tester"],
+      "style": "#f44336",
+      "type": "forward"
+    },
+    {
+      "id": "unit_test_to_integration",
+      "label": "🔗 Integratsiya Testga O'tish",
+      "name": "unit_test_to_integration",
+      "from": "unit_testing",
+      "to": "integration_testing",
+      "roles": ["tester", "qa_lead"],
+      "style": "#ff5722",
+      "type": "forward"
+    },
+    {
+      "id": "integration_to_acceptance",
+      "label": "👥 Foydalanuvchi Qabuliga O'tish",
+      "name": "integration_to_acceptance",
+      "from": "integration_testing",
+      "to": "user_acceptance",
+      "roles": ["qa_lead", "product_manager"],
+      "style": "#607d8b",
+      "type": "forward"
+    },
+    {
+      "id": "acceptance_to_production",
+      "label": "✅ Ishlatishga O'tish",
+      "name": "acceptance_to_production",
+      "from": "user_acceptance",
+      "to": "production",
+      "roles": ["devops", "manager"],
+      "style": "#4caf50",
+      "type": "forward"
+    },
+    {
+      "id": "acceptance_back_to_requirements",
+      "label": "🔄 Talablarga Qaytarish",
+      "name": "acceptance_back_to_requirements",
+      "from": "user_acceptance",
+      "to": "requirements",
+      "roles": ["product_manager", "client"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "integration_back_to_implementation",
+      "label": "🔄 Amalga Oshirishga Qaytarish",
+      "name": "integration_back_to_implementation",
+      "from": "integration_testing",
+      "to": "implementation",
+      "roles": ["developer", "tester"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "unit_test_back_to_implementation",
+      "label": "🔄 Amalga Oshirishga Qaytarish",
+      "name": "unit_test_back_to_implementation",
+      "from": "unit_testing",
+      "to": "implementation",
+      "roles": ["developer", "tester"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "prototype_back_to_architecture",
+      "label": "🔄 Arxitekturaga Qaytarish",
+      "name": "prototype_back_to_architecture",
+      "from": "prototype",
+      "to": "architecture",
+      "roles": ["architect", "developer"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "architecture_back_to_requirements",
+      "label": "🔄 Talablarga Qaytarish",
+      "name": "architecture_back_to_requirements",
+      "from": "architecture",
+      "to": "requirements",
+      "roles": ["architect", "product_manager"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    },
+    {
+      "id": "requirements_back_to_analysis",
+      "label": "🔄 Tahlilga Qaytarish",
+      "name": "requirements_back_to_analysis",
+      "from": "requirements",
+      "to": "analysis",
+      "roles": ["analyst", "product_manager"],
+      "style": "#ff5722",
+      "type": "backward",
+      "strokeDasharray": "5,5"
+    }
+  ]
+}
